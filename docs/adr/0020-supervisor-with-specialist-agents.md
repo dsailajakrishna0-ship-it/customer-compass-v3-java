@@ -1,5 +1,8 @@
 # ADR 0020: a supervisor with specialist agents (E3.1)
 
+
+> **Renamed 2026-12-03 ([ADR 0055](0055-agents-nodes-graphs-layout.md)):** the classes named below were split into `agents`, `workflow.nodes`, `workflow.graphs`, `workflow.runs` and `runtime`; the decision stands. `Agents` is now the `*Agent` classes, `AgentWorkflow` is `AccountReviewRun` + `AccountReviewGraph` + the nodes, `SupervisorWorkflow` is `SupervisorRun` + `SupervisorGraph` + nodes, `ApprovalGate` is `ApprovalRun` + `ApprovalGraph` + two nodes.
+
 Status: accepted, 2026-11-13. A Java-edition extension: not part of the contract shared with the Python edition.
 
 ## Context

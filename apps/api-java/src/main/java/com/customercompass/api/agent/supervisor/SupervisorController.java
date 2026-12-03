@@ -1,7 +1,8 @@
 package com.customercompass.api.agent.supervisor;
 
 import com.customercompass.api.agent.AgentRequests;
-import com.customercompass.api.agent.LlmCall;
+import com.customercompass.api.agent.agents.LlmCall;
+import com.customercompass.api.agent.workflow.runs.SupervisorRun;
 import com.customercompass.api.llm.gateway.LlmUnavailableException;
 import com.customercompass.api.llm.gateway.ModelGateway;
 import com.customercompass.api.rag.EmbeddingsUnavailableException;
@@ -35,12 +36,12 @@ import tools.jackson.databind.ObjectMapper;
 @RequestMapping("/api/v1/agent")
 class SupervisorController {
 
-  private final SupervisorWorkflow workflow;
+  private final SupervisorRun run;
   private final ModelGateway gateway;
   private final ObjectMapper json;
 
-  SupervisorController(SupervisorWorkflow workflow, ModelGateway gateway, ObjectMapper json) {
-    this.workflow = workflow;
+  SupervisorController(SupervisorRun run, ModelGateway gateway, ObjectMapper json) {
+    this.run = run;
     this.gateway = gateway;
     this.json = json;
   }
@@ -69,7 +70,7 @@ class SupervisorController {
     AgentRequests.Recommend request = AgentRequests.recommend(body, json);
     LlmCall llm = (role, system, messages) -> gateway.generate(system, messages, request.model());
     try {
-      return workflow.run(request.message(), llm);
+      return run.run(request.message(), llm);
     } catch (LlmUnavailableException | EmbeddingsUnavailableException e) {
       throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     } catch (RuntimeException e) {

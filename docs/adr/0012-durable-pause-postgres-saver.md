@@ -1,5 +1,8 @@
 # ADR 0012: the approval pause is saved in Postgres with the LangGraph4j saver (J5.2)
 
+
+> **Renamed 2026-12-03 ([ADR 0055](0055-agents-nodes-graphs-layout.md)):** the classes named below were split into `agents`, `workflow.nodes`, `workflow.graphs`, `workflow.runs` and `runtime`; the decision stands. `Agents` is now the `*Agent` classes, `AgentWorkflow` is `AccountReviewRun` + `AccountReviewGraph` + the nodes, `SupervisorWorkflow` is `SupervisorRun` + `SupervisorGraph` + nodes, `ApprovalGate` is `ApprovalRun` + `ApprovalGraph` + two nodes.
+
 Status: accepted, 2026-11-13.
 
 ## Context

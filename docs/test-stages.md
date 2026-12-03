@@ -150,12 +150,12 @@ Paths below are under `apps/api-java/src/main/java/com/customercompass/api/` unl
 
 | Library | What it does here | One-line evidence |
 | --- | --- | --- |
-| **LangGraph4j** | Defines the follow-up agent as a graph of seven steps | `agent/AgentWorkflow.java:224`: `var graph = new StateGraph<>(FlowState::new);` and `:247`: `return graph.compile();` |
-| LangGraph4j | Routes between steps (for example back to analyse after a review) | `agent/AgentWorkflow.java:234`: `graph.addConditionalEdges(` |
-| LangGraph4j | Stops the run for a human before the write | `agent/control/ApprovalGate.java:182`: `.interruptBefore("human_approval")` |
-| LangGraph4j | Saves the paused state in Postgres, so it survives a restart | `agent/control/ApprovalGate.java:162`: `PostgresSaver.builder()` |
-| LangGraph4j | Resumes the run with the user's yes or no | `agent/control/ApprovalGate.java:103`: `graph().invoke(GraphInput.resume(), updated)` |
-| LangGraph4j | Runs the supervisor and its specialists, each handing control back | `agent/supervisor/SupervisorWorkflow.java:240`: `var graph = new StateGraph<>(FlowState::new);` |
+| **LangGraph4j** | Defines the follow-up agent as a graph of seven steps | `agent/workflow/graphs/AccountReviewGraph.java:64`: `var graph = new StateGraph<>(FlowState::new);` and `:87`: `return graph.compile();` |
+| LangGraph4j | Routes between steps (for example back to analyse after a review) | `agent/workflow/graphs/AccountReviewGraph.java:81`: `graph.addConditionalEdges(` |
+| LangGraph4j | Stops the run for a human before the write | `agent/workflow/graphs/ApprovalGraph.java:65`: `.interruptBefore("human_approval")` |
+| LangGraph4j | Saves the paused state in Postgres, so it survives a restart | `agent/workflow/graphs/ApprovalGraph.java:45`: `PostgresSaver.builder()` |
+| LangGraph4j | Resumes the run with the user's yes or no | `agent/workflow/runs/ApprovalRun.java:92`: `graph().invoke(GraphInput.resume(), updated)` |
+| LangGraph4j | Runs the supervisor and its specialists, each handing control back | `agent/workflow/graphs/SupervisorGraph.java:68`: `var graph = new StateGraph<>(FlowState::new);` |
 | **Spring AI** | Makes the model call (OpenRouter through the OpenAI-compatible client) | `llm/gateway/SpringAiModelClient.java:90`: `chatModel().call(new Prompt(prompt, options.build()))` |
 | Spring AI | Offers the tools to the model as tool callbacks | `llm/gateway/SpringAiModelClient.java:150`: `return new ToolCallback() {` |
 | Spring AI | Stores and searches the document vectors in Qdrant | `rag/VectorIndex.java:166`: `QdrantVectorStore.builder(client(), embeddings())` |

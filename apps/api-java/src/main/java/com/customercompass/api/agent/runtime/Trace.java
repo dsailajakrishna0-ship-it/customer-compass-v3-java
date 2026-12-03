@@ -1,4 +1,4 @@
-package com.customercompass.api.agent;
+package com.customercompass.api.agent.runtime;
 
 import com.customercompass.api.observability.Tracing;
 import java.util.ArrayList;
@@ -19,6 +19,17 @@ public final class Trace {
 
   /** The span this run's steps hang under (null with tracing off), taken where the run starts. */
   private final Object parentSpan = Tracing.current();
+
+  /**
+   * The graph node that is running now, so the span of each step it records says which node class,
+   * kind and agent role produced it. Debugging help only: it never appears in a {@code TraceStep}.
+   */
+  private volatile NodeInfo currentNode;
+
+  /** Set by the node runner before a node runs and cleared (null) after it. */
+  public void enterNode(NodeInfo node) {
+    this.currentNode = node;
+  }
 
   /** {@code startedNanos} is a System.nanoTime() value taken before the step ran. */
   public synchronized void record(
@@ -49,6 +60,10 @@ public final class Trace {
     attributes.put("step.input_chars", input == null ? 0 : input.length());
     attributes.put("step.output_chars", output == null ? 0 : output.length());
     attributes.put("ok", "ok".equals(status));
+    NodeInfo node = currentNode;
+    if (node != null) {
+      attributes.putAll(node.spanAttributes());
+    }
     String type = kind.equals("tool") ? "tool" : kind.equals("agent") ? "agent" : "span";
     Tracing.finishedSpan(parentSpan, kind + "." + name, type, ms, attributes);
   }

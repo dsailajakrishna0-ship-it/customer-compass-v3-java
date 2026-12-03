@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.customercompass.api.agent.AgentTestSupport.FakeRetriever;
 import com.customercompass.api.agent.AgentTestSupport.RoleModel;
-import com.customercompass.api.agent.control.ApprovalGate;
+import com.customercompass.api.agent.workflow.graphs.ApprovalGraph;
+import com.customercompass.api.agent.workflow.nodes.approval.HumanApprovalNode;
+import com.customercompass.api.agent.workflow.nodes.approval.WriteNode;
+import com.customercompass.api.agent.workflow.runs.ApprovalRun;
 import com.customercompass.api.mcp.server.CrmTools;
 import com.customercompass.api.rag.retrieval.Retriever;
 import java.util.Map;
@@ -66,7 +69,7 @@ class AgentPauseTests {
   @LocalServerPort int port;
   @Autowired JdbcClient jdbc;
   @Autowired RoleModel model;
-  @Autowired ApprovalGate gate;
+  @Autowired ApprovalRun gate;
   @Autowired DataSource dataSource;
   @Autowired CrmTools tools;
 
@@ -190,7 +193,9 @@ class AgentPauseTests {
     long before = tasks();
 
     // A new gate over the same database is what a restarted API starts with: nothing in memory.
-    var restarted = new ApprovalGate(dataSource, tools);
+    var restarted =
+        new ApprovalRun(
+            new ApprovalGraph(new HumanApprovalNode(), new WriteNode(tools), dataSource));
 
     assertThat(
             restarted.isPaused((String) proposed.get("companyName"), (String) proposed.get("note")))
@@ -209,12 +214,12 @@ class AgentPauseTests {
 
   @Test
   void theRunIdIsDerivedFromTheCompanyAndTheNoteIgnoringCaseAndSurroundingSpaces() {
-    String id = ApprovalGate.threadId("Acme Fabrication", "Send pricing");
+    String id = ApprovalRun.threadId("Acme Fabrication", "Send pricing");
 
     assertThat(id).matches("followup-[0-9a-f]{32}");
-    assertThat(ApprovalGate.threadId("  acme FABRICATION ", "  Send pricing  ")).isEqualTo(id);
-    assertThat(ApprovalGate.threadId("Acme Fabrication", "Send pricing now")).isNotEqualTo(id);
-    assertThat(ApprovalGate.threadId("Northstar Logistics", "Send pricing")).isNotEqualTo(id);
+    assertThat(ApprovalRun.threadId("  acme FABRICATION ", "  Send pricing  ")).isEqualTo(id);
+    assertThat(ApprovalRun.threadId("Acme Fabrication", "Send pricing now")).isNotEqualTo(id);
+    assertThat(ApprovalRun.threadId("Northstar Logistics", "Send pricing")).isNotEqualTo(id);
   }
 
   @Test

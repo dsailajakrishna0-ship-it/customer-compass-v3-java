@@ -21,11 +21,13 @@ flowchart TD
 
 | Piece | File | Job | Python twin |
 | --- | --- | --- | --- |
-| Graph and nodes | `agent/AgentWorkflow.java` | the nodes, the edges, the limits, the response | `agent/workflow.py` |
-| Agents | `agent/Agents.java` | three prompts, three safe JSON parsers, the grounding check | `agent/agents.py` |
-| Limits | `agent/control/RunBudget.java`, `AgentProperties.java` | steps, time, revisions | `agent/policies.py` |
+| Graph | `agent/workflow/graphs/AccountReviewGraph.java` | the nodes and the edges | `agent/workflow/graphs/account_review_graph.py` |
+| Nodes | `agent/workflow/nodes/accountreview/` | one class per step (`ClassifyNode`, `AnalyzeNode`, ...) | `agent/workflow/nodes/account_review/` |
+| Run | `agent/workflow/runs/AccountReviewRun.java` | builds the graph, the limits, the response | `agent/workflow/runs/` |
+| Agents | `agent/agents/` (`AnalystAgent`, `ReviewerAgent`, `TaskDrafterAgent`) | three prompts, three safe JSON parsers, the grounding check | `agent/agents.py` |
+| Limits | `agent/runtime/RunBudget.java`, `AgentProperties.java` | steps, time, revisions | `agent/policies.py` |
 | Routing | `agent/AgentIntent.java` | does a message need the agent at all | `needs_agent` |
-| Trace | `agent/Trace.java` | an ordered, inspectable record of every step | `agent/trace.py` |
+| Trace | `agent/runtime/Trace.java` | an ordered, inspectable record of every step | `agent/trace.py` |
 | Routes | `agent/AgentController.java`, `agent/AgentRequests.java` | the two endpoints, FastAPI-style 422s | `routes/agent.py` |
 
 ### Concepts
@@ -48,13 +50,13 @@ flowchart TD
 
 ### Code tour
 
-`AgentWorkflow.java` (`build`, then the nodes in order), `Agents.java`, then `AgentApiTests.java` (each test is one rule from the Python edition's contract). Try it: `just agent "Analyze Acme Fabrication and recommend a next action"`.
+`AccountReviewGraph.java` (`build`), the nodes in order under `workflow/nodes/accountreview/`, `AnalystAgent.java`, then `AgentApiTests.java` (each test is one rule from the Python edition's contract). Try it: `just agent "Analyze Acme Fabrication and recommend a next action"`.
 
 ## J5.2: the durable pause
 
 ```mermaid
 flowchart LR
-  rec["POST /agent/recommend<br/>graph finishes"] --> pause["ApprovalGate.pause<br/>saved in Postgres, stops before human_approval"]
+  rec["POST /agent/recommend<br/>graph finishes"] --> pause["ApprovalRun.pause<br/>saved in Postgres, stops before human_approval"]
   pause -. "API may restart here" .-> conf["POST /agent/confirm"]
   conf -->|"run found"| resume["updateState(approved) + resume"]
   resume -->|"yes"| write["write node: create the task"]
@@ -64,8 +66,8 @@ flowchart LR
 
 | Piece | File | Job | Python twin |
 | --- | --- | --- | --- |
-| The gate | `agent/control/ApprovalGate.java` | second graph, Postgres saver, pause, resume, derived thread id | the checkpointer in `agent/workflow.py` |
-| Wiring | `agent/AgentController.java`, `AgentWorkflow.java` | `/recommend` pauses after a completed run; `/confirm` resumes | `routes/agent.py` |
+| The gate | `agent/workflow/runs/ApprovalRun.java`, `agent/workflow/graphs/ApprovalGraph.java` | second graph, Postgres saver, pause, resume, derived thread id | the checkpointer in `agent/workflow.py` |
+| Wiring | `agent/AgentController.java`, `AccountReviewRun.java` | `/recommend` pauses after a completed run; `/confirm` resumes | `routes/agent.py` |
 
 ### Concepts
 

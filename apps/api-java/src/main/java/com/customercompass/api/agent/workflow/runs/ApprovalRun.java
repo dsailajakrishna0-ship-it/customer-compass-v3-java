@@ -1,10 +1,7 @@
-package com.customercompass.api.agent.control;
+package com.customercompass.api.agent.workflow.runs;
 
-import static org.bsc.langgraph4j.action.AsyncEdgeAction.edge_async;
-import static org.bsc.langgraph4j.action.AsyncNodeAction.node_async;
-
-import com.customercompass.api.agent.AgentWorkflow.FlowState;
-import com.customercompass.api.mcp.server.CrmTools;
+import com.customercompass.api.agent.runtime.FlowState;
+import com.customercompass.api.agent.workflow.graphs.ApprovalGraph;
 import com.customercompass.api.observability.Tracing;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -13,38 +10,30 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import javax.sql.DataSource;
-import org.bsc.langgraph4j.CompileConfig;
 import org.bsc.langgraph4j.CompiledGraph;
 import org.bsc.langgraph4j.GraphInput;
 import org.bsc.langgraph4j.RunnableConfig;
-import org.bsc.langgraph4j.StateGraph;
-import org.bsc.langgraph4j.checkpoint.PostgresSaver;
-import org.bsc.langgraph4j.serializer.std.ObjectStreamStateSerializer;
 import org.bsc.langgraph4j.state.StateSnapshot;
 import org.springframework.stereotype.Component;
 
 /**
- * The human-approval gate, and the durable pause in front of it (the Python edition's second small
- * graph). A run that reaches the gate stops and is saved in Postgres, so it survives an API
- * restart; {@code /agent/confirm} later resumes it with the user's answer. The only node that
- * changes anything is {@code write}, and it runs only when the user said yes.
+ * The human-approval run, and the durable pause in front of it: it starts the {@link ApprovalGraph}
+ * for a finished account-review run, stops it before {@code human_approval} and saves it in
+ * Postgres (so it survives an API restart), and later resumes it with the user's answer when {@code
+ * /agent/confirm} arrives. The only node that changes anything is {@code write}, and it runs only
+ * when the user said yes.
  *
- * <p>It is a second small graph because the id a paused run is saved under comes from the drafted
- * note, which does not exist until the first graph has run (ADR 0012). The API has no run id: both
- * routes derive the same id from the company and the proposed note, so nothing new appears in the
- * response.
+ * <p>The API has no run id: both routes derive the same id from the company and the proposed note,
+ * so nothing new appears in the response (ADR 0012).
  */
 @Component
-public class ApprovalGate {
+public class ApprovalRun {
 
-  private final DataSource dataSource;
-  private final CrmTools tools;
+  private final ApprovalGraph approvalGraph;
   private volatile CompiledGraph<FlowState> graph;
 
-  public ApprovalGate(DataSource dataSource, CrmTools tools) {
-    this.dataSource = dataSource;
-    this.tools = tools;
+  public ApprovalRun(ApprovalGraph approvalGraph) {
+    this.approvalGraph = approvalGraph;
   }
 
   /**
@@ -148,50 +137,11 @@ public class ApprovalGate {
     if (local == null) {
       synchronized (this) {
         if (graph == null) {
-          graph = build();
+          graph = approvalGraph.build();
         }
         local = graph;
       }
     }
     return local;
-  }
-
-  private CompiledGraph<FlowState> build() {
-    try {
-      PostgresSaver saver =
-          PostgresSaver.builder()
-              .datasource(dataSource)
-              .createTables(true)
-              .stateSerializer(new ObjectStreamStateSerializer<>(FlowState::new))
-              .build();
-      var gate = new StateGraph<>(FlowState::new);
-      // The pause happens before this node; it only carries the user's answer through to the edge.
-      gate.addNode("human_approval", node_async(state -> Map.of()));
-      gate.addNode("write", node_async(this::write));
-      gate.addEdge(StateGraph.START, "human_approval");
-      gate.addConditionalEdges(
-          "human_approval",
-          edge_async(
-              state ->
-                  Boolean.TRUE.equals(state.value("approved").orElse(false)) ? "write" : "end"),
-          Map.of("write", "write", "end", StateGraph.END));
-      gate.addEdge("write", StateGraph.END);
-      return gate.compile(
-          CompileConfig.builder()
-              .checkpointSaver(saver)
-              .interruptBefore("human_approval")
-              .releaseThread(true) // a finished run is removed, so it can never be resumed twice
-              .build());
-    } catch (Exception e) {
-      throw new IllegalStateException("The approval gate could not be set up.", e);
-    }
-  }
-
-  /** The only node that changes anything: creates the task the user approved. */
-  @SuppressWarnings("unchecked")
-  private Map<String, Object> write(FlowState state) {
-    String company = (String) state.<Map<String, Object>>value("company").orElseThrow().get("name");
-    String note = state.<String>value("task_note").orElseThrow();
-    return Map.of("result", tools.createFollowupTask(company, note, true));
   }
 }

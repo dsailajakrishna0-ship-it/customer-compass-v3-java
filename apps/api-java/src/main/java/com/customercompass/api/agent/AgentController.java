@@ -1,6 +1,8 @@
 package com.customercompass.api.agent;
 
-import com.customercompass.api.agent.control.ApprovalGate;
+import com.customercompass.api.agent.agents.LlmCall;
+import com.customercompass.api.agent.workflow.runs.AccountReviewRun;
+import com.customercompass.api.agent.workflow.runs.ApprovalRun;
 import com.customercompass.api.guard.PromptGuard;
 import com.customercompass.api.guard.SecurityAudit;
 import com.customercompass.api.llm.gateway.LlmUnavailableException;
@@ -43,25 +45,25 @@ class AgentController {
   static final String SIMPLE_QUESTION =
       "This looks like a simple question. Use the CRM copilot or document chat mode instead of the agent.";
 
-  private final AgentWorkflow workflow;
+  private final AccountReviewRun run;
   private final ModelGateway gateway;
   private final CrmTools tools;
-  private final ApprovalGate gate;
+  private final ApprovalRun approval;
   private final SecurityAudit audit;
   private final ObjectMapper json;
 
   AgentController(
-      AgentWorkflow workflow,
+      AccountReviewRun run,
       ModelGateway gateway,
       CrmTools tools,
-      ApprovalGate gate,
+      ApprovalRun approval,
       SecurityAudit audit,
       ObjectMapper json) {
     this.audit = audit;
-    this.workflow = workflow;
+    this.run = run;
     this.gateway = gateway;
     this.tools = tools;
-    this.gate = gate;
+    this.approval = approval;
     this.json = json;
   }
 
@@ -97,7 +99,7 @@ class AgentController {
     // The one place the agent API meets the model: every agent call goes through the gateway.
     LlmCall llm = (role, system, messages) -> gateway.generate(system, messages, request.model());
     try {
-      return workflow.recommend(request.message(), llm);
+      return run.recommend(request.message(), llm);
     } catch (LlmUnavailableException | EmbeddingsUnavailableException e) {
       // no model or no embeddings key: say what to fix instead of an opaque 500
       throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
@@ -140,12 +142,12 @@ class AgentController {
     // A run paused by /recommend continues from where it stopped; with none saved (the API
     // restarted without it, the note was edited) the answer is applied directly, as before.
     Map<String, Object> resumed =
-        gate.resume(request.companyName(), request.note(), request.confirm());
+        approval.resume(request.companyName(), request.note(), request.confirm());
     if (resumed != null) {
       return resumed;
     }
     if (!request.confirm()) {
-      return ApprovalGate.declined();
+      return ApprovalRun.declined();
     }
     Map<String, Object> result =
         tools.createFollowupTask(request.companyName(), note.neutralizedText(), true);

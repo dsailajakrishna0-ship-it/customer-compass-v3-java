@@ -54,7 +54,7 @@ flowchart TD
 | Piece | File | Job | Python twin |
 | --- | --- | --- | --- |
 | Input guard and classifier | `guard/InputGuard.java`, `GuardProperties.java` | rules plus optional SAFE/UNSAFE classifier, fail open | `guardrails/llm_guard.py` |
-| Agent nodes | `agent/AgentWorkflow.java` (`classify`, `evidence`, `documents`, `draft`) | scan the request, stored text, outputs | `agent/workflow.py` |
+| Agent nodes | `agent/workflow/nodes/accountreview/` (`ClassifyNode`, `GatherEvidenceNode`, `SearchDocumentsNode`, `DraftNode`) | scan the request, stored text, outputs | `agent/workflow.py` |
 | Confirm | `agent/AgentController.java` | scan the note, audit, write the cleaned text | `routes/agent.py` |
 
 ### Concepts

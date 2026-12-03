@@ -46,3 +46,6 @@ The contract is the 26 tests in `apps/api-py/tests/contract/` plus `docs/api-ref
 | Prompt-injection scan in the agent (request, stored text, output, the note on confirm) | Yes, with audit events | The same (ADR 0014): request, interactions, document chunks, the three output texts and the note on confirm; audit events with endpoint `agent` | Done in J6.2 |
 | The optional LLM classifier (`GUARD_MODE`, `GUARD_MODEL`) | `rules` default, `llm`, `both`; flags only, fails open | The same (ADR 0014) | Done in J6.2 |
 
+## Naming and layout parity
+
+The Python edition split its agents, nodes, graphs and runs into packages with role suffixes (PR #122, ADR 0048). The Java edition now has the same: [ADR 0055](adr/0055-agents-nodes-graphs-layout.md) and [agents-and-nodes.md](agents-and-nodes.md). Naming parity is done; the API contract did not change.

@@ -8,6 +8,18 @@ For a quick, ordered walk through everything the Java edition does today, use th
 
 > **If `just db` or `just test` fails with a crashing Postgres** (`Segmentation fault`, "general protection fault" in the kernel log): the Debian image `postgres:17.11` crashes on some AVX-512 laptops. The scratch database and the tests use `postgres:17.11-alpine` (same version, Alpine build). Pull this change and run `just db-stop` (if one is running), then `just db` again. The data in `just db` is throw-away, so nothing is lost.
 
+## Agents, nodes, graphs and runs: the new layout (structure only, no behaviour change)
+
+Plan: [agents-and-nodes.md](agents-and-nodes.md), [ADR 0055](adr/0055-agents-nodes-graphs-layout.md). The agent code moved into `agents`, `workflow.{nodes,graphs,runs}` and `runtime`, with `Agent` / `Node` / `Graph` / `Run` suffixes. Nothing about the API changed. No keys needed.
+
+1. `just db` (or any scratch Postgres on 25432), then from `apps/api-java`: `./mvnw -B -ntp verify`. Expect 409 tests, 0 failures. (376 before this change, 33 new.)
+2. Only the new tests: `./mvnw -B -ntp test -Dtest='AgentConventionTests,AgentPromptsTests,GraphShapeTests,NodeRunnerTests,AgentsTests'`. What each proves: the naming and package rules; the prompts are byte-for-byte what they were (pinned SHA-256); the three graphs have the same nodes and edges; every node run writes one log line and tags its spans.
+3. See the log line: run `just agent "Analyze Acme Fabrication and recommend a next action"` with a key (see the smoke test, Part 7), then look in the API log for `node_run node_class=AnalyzeNode node_kind=agent agent_role=analyst graph_node=analyze status=ok duration_ms=...`. Seven lines for a normal run.
+4. **Break a rule on purpose:** rename `AnalystAgent` to `Analyst` and run `AgentConventionTests`; it names the class and the rule. Undo with `git checkout`.
+5. Notice: the API response and its `trace` array are unchanged; the span attributes (`agent.node.class`, `agent.node.kind`, `agent.node.agent_role`, `agent.node.graph_name`) appear only when tracing is on.
+
+Not tried: a live model run, the Docker compose stack, resuming a run paused before this change.
+
 ## J8.6d: the memory approaches side by side (Java lab, docs only)
 
 | # | Do | Expect | What it shows |

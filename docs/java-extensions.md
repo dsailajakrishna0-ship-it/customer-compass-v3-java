@@ -48,6 +48,8 @@ A second vector database for multi-source RAG (Qdrant first, Weaviate second) an
 
 ## E3: a supervisor with specialist agents
 
+Code map: `SupervisorGraph`, `SupervisorRun` and the nodes under `agent/workflow/nodes/supervisor/`; see [agents-and-nodes.md](agents-and-nodes.md) and the [walkthrough](code-walkthrough-langgraph4j-springai-langchain4j.md).
+
 A coordinator that chooses, turn by turn, which specialist works next, with its choices enforced in code. Different from the fixed pipeline of the follow-up agent (J5).
 
 | Slice | What | Status |
