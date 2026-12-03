@@ -7,6 +7,7 @@ import io.qdrant.client.QdrantGrpcClient;
 import io.qdrant.client.grpc.Common;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -28,6 +29,14 @@ public class VectorIndex {
   private final RagProperties properties;
   private final Supplier<EmbeddingModel> embeddingFactory;
   private final Supplier<QdrantClient> clientFactory;
+
+  /**
+   * Guards lazy set-up and the collection swap. A ReentrantLock, not synchronized: recreate() and
+   * addEmbedded() make network calls to Qdrant, and on Java 21 a virtual thread blocked inside
+   * synchronized pins its carrier thread (ADR 0056).
+   */
+  private final ReentrantLock lock = new ReentrantLock();
+
   private volatile EmbeddingModel embeddings;
   private volatile QdrantClient client;
   private volatile VectorStore store;
@@ -52,18 +61,28 @@ public class VectorIndex {
     this.clientFactory = clientFactory != null ? clientFactory : this::qdrantClient;
   }
 
-  public synchronized EmbeddingModel embeddings() {
-    if (embeddings == null) {
-      embeddings = embeddingFactory.get();
+  public EmbeddingModel embeddings() {
+    lock.lock();
+    try {
+      if (embeddings == null) {
+        embeddings = embeddingFactory.get();
+      }
+      return embeddings;
+    } finally {
+      lock.unlock();
     }
-    return embeddings;
   }
 
-  public synchronized QdrantClient client() {
-    if (client == null) {
-      client = clientFactory.get();
+  public QdrantClient client() {
+    lock.lock();
+    try {
+      if (client == null) {
+        client = clientFactory.get();
+      }
+      return client;
+    } finally {
+      lock.unlock();
     }
-    return client;
   }
 
   /**
@@ -80,45 +99,60 @@ public class VectorIndex {
    * Stores chunks whose vectors were computed earlier with {@link #embedAll}: no embedding call is
    * made here (the store is given a model that answers from the ready vectors).
    */
-  public synchronized void addEmbedded(List<Document> points, List<float[]> vectors) {
-    var ready = PrecomputedEmbeddings.of(points, vectors, embeddings().dimensions());
-    QdrantVectorStore.builder(client(), ready)
-        .collectionName(properties.collection())
-        .initializeSchema(false)
-        .build()
-        .add(points);
+  public void addEmbedded(List<Document> points, List<float[]> vectors) {
+    lock.lock();
+    try {
+      var ready = PrecomputedEmbeddings.of(points, vectors, embeddings().dimensions());
+      QdrantVectorStore.builder(client(), ready)
+          .collectionName(properties.collection())
+          .initializeSchema(false)
+          .build()
+          .add(points);
+    } finally {
+      lock.unlock();
+    }
   }
 
   /** The vector store over the (existing or new) collection. */
-  public synchronized VectorStore store() {
-    if (store == null) {
-      store = newStore();
+  public VectorStore store() {
+    lock.lock();
+    try {
+      if (store == null) {
+        store = newStore();
+      }
+      return store;
+    } finally {
+      lock.unlock();
     }
-    return store;
   }
 
   /**
    * Drops the collection and creates it empty, so re-ingesting never duplicates or leaves stale
    * points behind (the same rule as the Python edition).
    */
-  public synchronized void recreate() {
-    String keywords = properties.collection() + "_bm25";
+  public void recreate() {
+    lock.lock();
     try {
-      if (Boolean.TRUE.equals(client().collectionExistsAsync(properties.collection()).get())) {
-        client().deleteCollectionAsync(properties.collection()).get();
+      String keywords = properties.collection() + "_bm25";
+      try {
+        if (Boolean.TRUE.equals(client().collectionExistsAsync(properties.collection()).get())) {
+          client().deleteCollectionAsync(properties.collection()).get();
+        }
+        // the keyword vectors (hybrid search, ADR 0016) are rebuilt with the chunks
+        if (Boolean.TRUE.equals(client().collectionExistsAsync(keywords).get())) {
+          client().deleteCollectionAsync(keywords).get();
+        }
+        client().createCollectionAsync(KeywordIndex.definition(keywords)).get();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new IllegalStateException("Interrupted while recreating the collection", e);
+      } catch (ExecutionException e) {
+        throw new IllegalStateException("Could not recreate the Qdrant collection", e.getCause());
       }
-      // the keyword vectors (hybrid search, ADR 0016) are rebuilt with the chunks
-      if (Boolean.TRUE.equals(client().collectionExistsAsync(keywords).get())) {
-        client().deleteCollectionAsync(keywords).get();
-      }
-      client().createCollectionAsync(KeywordIndex.definition(keywords)).get();
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new IllegalStateException("Interrupted while recreating the collection", e);
-    } catch (ExecutionException e) {
-      throw new IllegalStateException("Could not recreate the Qdrant collection", e.getCause());
+      store = newStore();
+    } finally {
+      lock.unlock();
     }
-    store = newStore();
   }
 
   /** What a caller is told when Qdrant cannot be reached at all. */

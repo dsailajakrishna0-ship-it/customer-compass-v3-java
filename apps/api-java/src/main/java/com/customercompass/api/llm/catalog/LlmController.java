@@ -33,6 +33,14 @@ public class LlmController {
   private final ModelListSource source;
   private final ModelCatalog catalog;
   private final Clock clock;
+
+  /**
+   * A ReentrantLock, not synchronized: the model-list fetch is an HTTP call (virtual threads, ADR
+   * 0056).
+   */
+  private final java.util.concurrent.locks.ReentrantLock lock =
+      new java.util.concurrent.locks.ReentrantLock();
+
   private Map<String, Object> cached;
   private long cachedAt;
 
@@ -46,7 +54,16 @@ public class LlmController {
       summary = "List models",
       description = "The catalog of models, with which are free and which is the default.")
   @GetMapping("/models")
-  public synchronized Map<String, Object> models() {
+  public Map<String, Object> models() {
+    lock.lock();
+    try {
+      return modelsLocked();
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  private Map<String, Object> modelsLocked() {
     if (cached != null && clock.millis() - cachedAt < CACHE_MILLIS) {
       return cached;
     }

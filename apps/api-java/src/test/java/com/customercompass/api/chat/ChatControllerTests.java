@@ -40,7 +40,7 @@ class ChatControllerTests {
   private final List<List<ChatMessage>> seen = new ArrayList<>();
 
   private ChatController controller(String key, ModelClient client) {
-    var properties = new LlmProperties(key, "", 60, 2, 1, 30, "");
+    var properties = new LlmProperties(key, "", 60, 2, 1, 30, "", 16, 30);
     var gateway = new ModelGateway(properties, CATALOG, client, Sleeper.REAL, Clock.systemUTC());
     return new ChatController(
         gateway,

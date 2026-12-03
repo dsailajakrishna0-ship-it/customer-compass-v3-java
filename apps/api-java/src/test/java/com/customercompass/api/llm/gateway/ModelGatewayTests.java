@@ -105,7 +105,7 @@ public class ModelGatewayTests {
   }
 
   private ModelGateway gateway(String key, String... chain) {
-    var props = new LlmProperties(key, "", 60, 2, 1, 30, "");
+    var props = new LlmProperties(key, "", 60, 2, 1, 30, "", 16, 30);
     var catalog =
         new ModelCatalog(
             new OpenRouter(
@@ -141,7 +141,7 @@ public class ModelGatewayTests {
 
   @Test
   void theConfiguredDefaultModelWinsOverModelsYaml() {
-    var props = new LlmProperties("k", "env:free", 60, 2, 1, 30, "");
+    var props = new LlmProperties("k", "env:free", 60, 2, 1, 30, "", 16, 30);
     var catalog = new ModelCatalog(new OpenRouter("a:free", List.of("b:free"), List.of()));
     var gateway = new ModelGateway(props, catalog, client, waits::add, clock);
 
