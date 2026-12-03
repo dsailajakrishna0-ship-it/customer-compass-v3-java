@@ -1,4 +1,8 @@
 spring:
+  threads:
+    virtual:
+      # Tomcat request threads and @Async/scheduled tasks run on virtual threads (ADR 0056)
+      enabled: ${VIRTUAL_THREADS:true}
   application:
     name: api-java
   ai:
@@ -17,6 +21,8 @@ spring:
     password: ${DATABASE_PASSWORD:customer_compass_dev}
     hikari:
       # created_at is returned as text; a fixed zone keeps that text the same as in the Python edition
+      # with virtual threads the pool, not a thread count, limits database work: size it on purpose
+      maximum-pool-size: ${DB_POOL_SIZE:20}
       connection-init-sql: SET TIME ZONE 'UTC'
   flyway:
     enabled: true
@@ -36,6 +42,9 @@ llm:
   retry-min-seconds: ${LLM_RETRY_MIN_SECONDS:1}
   cooldown-seconds: ${LLM_COOLDOWN_SECONDS:30}
   models-file: ${MODELS_FILE:}
+  # at most this many model calls at once (a burst waits, then is told to retry): ADR 0056
+  max-concurrent-calls: ${LLM_MAX_CONCURRENT_CALLS:16}
+  queue-wait-seconds: ${LLM_QUEUE_WAIT_SECONDS:30}
 
 # Documents and search (the Python edition's QDRANT_* and GOOGLE_* variables). The Java client talks to
 # Qdrant over gRPC, so the port is 6334, not the REST port 6333.

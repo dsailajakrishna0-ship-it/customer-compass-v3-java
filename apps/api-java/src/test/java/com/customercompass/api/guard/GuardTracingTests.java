@@ -46,7 +46,7 @@ class GuardTracingTests {
   private InputGuard rulesGuard() {
     var gateway =
         new ModelGateway(
-            new LlmProperties("", "", 60, 1, 1, 30, ""),
+            new LlmProperties("", "", 60, 1, 1, 30, "", 16, 30),
             new ModelCatalog(new ModelCatalog.OpenRouter("a", List.of(), List.of())),
             (m, s, msgs) -> {
               throw new IllegalStateException("never called in rules mode");

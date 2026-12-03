@@ -36,7 +36,7 @@ class GuardCheckTests {
   private InputGuard guard(String reply) {
     var gateway =
         new ModelGateway(
-            new LlmProperties("key", "", 60, 1, 1, 30, ""),
+            new LlmProperties("key", "", 60, 1, 1, 30, "", 16, 30),
             CATALOG,
             (model, system, messages) -> {
               if (reply == null) {

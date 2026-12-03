@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -41,6 +43,9 @@ public class ModelGateway {
   static final String UNUSABLE_MESSAGE =
       "The model returned an unusable reply. Try again or pick a different model.";
 
+  static final String BUSY_MESSAGE =
+      "Too many model calls are running at once. Try again in a moment.";
+
   private static final Logger log = LoggerFactory.getLogger(ModelGateway.class);
 
   private final LlmProperties properties;
@@ -49,6 +54,14 @@ public class ModelGateway {
   private final Sleeper sleeper;
   private final Clock clock;
   private final Map<String, Long> benchedUntilMillis = new HashMap<>();
+
+  /**
+   * At most {@code maxConcurrentCalls} model calls are in flight at once. With virtual threads
+   * there is no thread pool to act as a natural limit, so this is the bulkhead that keeps a burst
+   * from hitting the provider's rate limit all at once. A Semaphore parks a virtual thread cheaply
+   * (unlike a synchronized block around the call, which would pin it).
+   */
+  private final Semaphore inFlight;
 
   public ModelGateway(
       LlmProperties properties,
@@ -61,6 +74,7 @@ public class ModelGateway {
     this.client = client;
     this.sleeper = sleeper;
     this.clock = clock;
+    this.inFlight = new Semaphore(Math.max(1, properties.maxConcurrentCalls()), true);
   }
 
   /** The models to try in order: the requested one (or the default), then the fallback chain. */
@@ -203,7 +217,7 @@ public class ModelGateway {
       for (int attempt = 0; ; attempt++) {
         try {
           return new Answer(
-              model, client.complete(model, systemPrompt, messages, tools, toolChoice));
+              model, completeLimited(model, systemPrompt, messages, tools, toolChoice));
         } catch (ModelCallException e) {
           lastError = e.kind().label();
           log.warn("llm_attempt_failed model={} error={}", model, e.kind().label());
@@ -224,6 +238,32 @@ public class ModelGateway {
             + lastError
             + "). Free-tier models rotate and rate-limit often: try again shortly or pick a "
             + "different model from the dropdown (the saved list is in models.yaml).");
+  }
+
+  /** One call to the model, holding a permit only while the call runs (not during retry waits). */
+  private Completion completeLimited(
+      String model,
+      String systemPrompt,
+      List<ChatMessage> messages,
+      List<ToolDefinition> tools,
+      String toolChoice) {
+    boolean acquired;
+    try {
+      acquired =
+          inFlight.tryAcquire((long) (properties.queueWaitSeconds() * 1000), TimeUnit.MILLISECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new LlmUnavailableException("The model call was cancelled.");
+    }
+    if (!acquired) {
+      log.warn("llm_busy waited_seconds={}", properties.queueWaitSeconds());
+      throw new LlmUnavailableException(BUSY_MESSAGE);
+    }
+    try {
+      return client.complete(model, systemPrompt, messages, tools, toolChoice);
+    } finally {
+      inFlight.release();
+    }
   }
 
   private synchronized boolean isBenched(String model) {

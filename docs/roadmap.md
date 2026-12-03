@@ -117,3 +117,5 @@ Today the web app has no switch between the Python and Java editions: it calls o
 ## Done outside the stages: agent layout parity
 
 2026-12-03: the Python edition's agents, nodes and workflow refactor (PR #122) is mirrored in Java: [ADR 0055](adr/0055-agents-nodes-graphs-layout.md), [agents-and-nodes.md](agents-and-nodes.md), [walkthrough](code-walkthrough-langgraph4j-springai-langchain4j.md). Java naming parity is done.
+
+2026-12-03: Tomcat on virtual threads, a model-call limit and a sized database pool: [ADR 0056](adr/0056-virtual-threads-and-a-model-call-limit.md).

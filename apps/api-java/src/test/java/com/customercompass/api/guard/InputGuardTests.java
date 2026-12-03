@@ -37,7 +37,7 @@ class InputGuardTests {
         };
     var gateway =
         new ModelGateway(
-            new LlmProperties("key", "", 60, 1, 1, 30, ""),
+            new LlmProperties("key", "", 60, 1, 1, 30, "", 16, 30),
             CATALOG,
             client,
             Sleeper.REAL,

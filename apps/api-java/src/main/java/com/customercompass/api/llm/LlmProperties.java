@@ -21,7 +21,9 @@ public record LlmProperties(
     @DefaultValue("2") int maxRetries,
     @DefaultValue("1") int retryMinSeconds,
     @DefaultValue("30") double cooldownSeconds,
-    @DefaultValue("") String modelsFile) {
+    @DefaultValue("") String modelsFile,
+    @DefaultValue("16") int maxConcurrentCalls,
+    @DefaultValue("30") double queueWaitSeconds) {
 
   public boolean hasKey() {
     return openrouterApiKey != null && !openrouterApiKey.isBlank();

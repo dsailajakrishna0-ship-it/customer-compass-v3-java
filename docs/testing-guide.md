@@ -783,3 +783,12 @@ With a key:
 | 7 | Send a turn with a made-up id, or with 13 messages | 404 for the id, 422 for the body, no model call (with `TELEMETRY_ENABLED=true` there is no `llm.generate` span) | Validation comes before the model |
 
 **Stop:** end the backend with Ctrl+C.
+
+## Virtual threads and the model-call limit (ADR 0056)
+
+| # | Do | Expect | What it shows |
+| --- | --- | --- | --- |
+| 1 | `cd apps/api-java && ./mvnw -Dtest=ModelGatewayConcurrencyTests test` | 2 tests pass, no key, no network | 200 virtual-thread callers at a limit of 4: exactly 4 in flight; a caller that waits too long is refused |
+| 2 | `JAVA_TOOL_OPTIONS=-Djdk.tracePinnedThreads=full ./mvnw verify` | `BUILD SUCCESS`, 411 tests, no "VirtualThread ... pinned" stack in the output | No `synchronized` block holds a virtual thread while it waits (on the paths the tests reach) |
+| 3 | Start the API, then `curl -s localhost:8001/actuator/health` or any endpoint, with `LLM_MAX_CONCURRENT_CALLS=2 LLM_QUEUE_WAIT_SECONDS=1` and a key | With three chats at once, the third can answer "Too many model calls are running at once" | The limit is a setting, not a thread count (not tried with a live key) |
+| 4 | `VIRTUAL_THREADS=false` and restart | Same behaviour, Tomcat threads are platform threads again | The switch back |

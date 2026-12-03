@@ -49,7 +49,7 @@ class GatewayTracingTests {
                 List.of(chain).subList(1, chain.length),
                 List.of(new Model(chain[0], "first"))));
     return new ModelGateway(
-        new LlmProperties("k", "", 60, 2, 1, 30, ""),
+        new LlmProperties("k", "", 60, 2, 1, 30, "", 16, 30),
         catalog,
         client,
         waits -> {},

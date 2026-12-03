@@ -68,7 +68,7 @@ class SpringAiModelClientTests {
   }
 
   private SpringAiModelClient client(double timeoutSeconds) {
-    var properties = new LlmProperties(KEY, "", timeoutSeconds, 2, 1, 30, "");
+    var properties = new LlmProperties(KEY, "", timeoutSeconds, 2, 1, 30, "", 16, 30);
     return new SpringAiModelClient(
         properties, "http://127.0.0.1:" + server.getAddress().getPort() + "/v1");
   }
