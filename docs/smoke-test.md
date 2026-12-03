@@ -112,6 +112,8 @@ Free models are sometimes slow or rate-limited. A 503 that names the models trie
 
 Needs both keys and ingested documents (Part 2). A run takes 15 to 60 seconds on a free model.
 
+Every node of the run writes one log line (`node_run node_class=... node_kind=... agent_role=... graph_node=... status=... duration_ms=...`) from the logger `agent.node`; seven lines for a normal account review. See [agents-and-nodes.md](agents-and-nodes.md).
+
 1. `just agent "Analyze Acme Fabrication and recommend a next action"`. Expect `"status": "completed"`, a recommendation citing evidence, a reviewer verdict and a `proposedTask`. Copy the proposed note.
 2. `curl -s localhost:8001/api/v1/tasks`. Expect no new task: recommending writes nothing.
 3. Stop the API (`Ctrl+C`) and start it again (`just run`). The run is saved in Postgres, so it survives.

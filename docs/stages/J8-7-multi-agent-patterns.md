@@ -1,5 +1,7 @@
 # Stage J8.7: multi-agent patterns and frameworks
 
+> How the **app's own** agent and supervisor are laid out (agents, nodes, graphs, runs): [agents-and-nodes.md](../agents-and-nodes.md). The comparison modules below are separate code.
+
 Plan: [`docs/roadmap.md`](../roadmap.md) ("Stage J8"). Decisions: [ADR 0045](../adr/0045-multi-agent-patterns-on-langgraph4j.md). This page grows slice by slice: **J8.7a the verified survey**, the four patterns (**J8.7b** supervisor, **J8.7c** hierarchical, **J8.7d** network, **J8.7e** handoff, ADRs [0046](../adr/0046-supervisor-on-langgraph4j-with-spring-ai.md) to [0049](../adr/0049-handoff-pattern-on-langgraph4j-with-spring-ai.md)) and **J8.7f**, the four side by side.
 
 ## In one minute

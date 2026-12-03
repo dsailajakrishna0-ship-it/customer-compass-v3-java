@@ -1,4 +1,4 @@
-package com.customercompass.api.agent;
+package com.customercompass.api.agent.agents;
 
 import com.customercompass.api.llm.ChatMessage;
 import com.customercompass.api.llm.GenerationResult;

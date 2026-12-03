@@ -7,7 +7,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.customercompass.api.agent.AgentTestSupport.FakeRetriever;
 import com.customercompass.api.agent.AgentTestSupport.RoleModel;
-import com.customercompass.api.agent.control.ApprovalGate;
+import com.customercompass.api.agent.agents.AnswererAgent;
+import com.customercompass.api.agent.workflow.nodes.SupervisorRules;
+import com.customercompass.api.agent.workflow.runs.ApprovalRun;
 import com.customercompass.api.kb.KbChunk;
 import com.customercompass.api.kb.KnowledgeBase;
 import com.customercompass.api.kb.MultiSourceSearch;
@@ -124,7 +126,7 @@ class SupervisorApiTests {
   @Autowired JdbcClient jdbc;
   @Autowired RoleModel model;
   @Autowired FakeSearch search;
-  @Autowired ApprovalGate gate;
+  @Autowired ApprovalRun gate;
 
   @BeforeEach
   void fresh() {
@@ -407,7 +409,7 @@ class SupervisorApiTests {
     Map<String, Object> body = supervise(QUESTION);
 
     assertThat(body)
-        .containsEntry("message", SupervisorWorkflow.NOT_FOUND_ANSWER)
+        .containsEntry("message", AnswererAgent.NOT_FOUND_ANSWER)
         .containsEntry("grounded", false);
   }
 
@@ -453,12 +455,12 @@ class SupervisorApiTests {
 
   @Test
   void aQueryIsOnlyHonouredForTheResearcherAndIsBounded() {
-    assertThat(SupervisorWorkflow.cleanQuery("  re-entry   interval  "))
+    assertThat(SupervisorRules.cleanQuery("  re-entry   interval  "))
         .isEqualTo("re-entry interval");
-    assertThat(SupervisorWorkflow.cleanQuery("x".repeat(500)))
-        .hasSize(SupervisorWorkflow.MAX_QUERY_CHARS);
-    assertThat(SupervisorWorkflow.cleanQuery("   ")).isNull();
-    assertThat(SupervisorWorkflow.cleanQuery(null)).isNull();
+    assertThat(SupervisorRules.cleanQuery("x".repeat(500)))
+        .hasSize(SupervisorRules.MAX_QUERY_CHARS);
+    assertThat(SupervisorRules.cleanQuery("   ")).isNull();
+    assertThat(SupervisorRules.cleanQuery(null)).isNull();
 
     model.supervisor("{\"next\":\"answerer\",\"reason\":\"go\",\"query\":\"ignored words\"}");
     Map<String, Object> body = supervise(QUESTION);

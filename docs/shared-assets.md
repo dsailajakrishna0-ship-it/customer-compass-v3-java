@@ -12,3 +12,5 @@ Copied (not linked) from `customer-compass-v3` at commit `139c7f8` (Stage 3.2b m
 Update 2026-11-12: `sample-data/documents` re-copied from `customer-compass-v3` at commit `1750505` (Stage 4.3 merged): the PDF, Excel and Word files and their `.meta.yaml` sidecars were added.
 
 Not copied: the Python API, the Python tool server, the Python-specific eval runners and the docs of the Python edition.
+
+Note (2026-12-03): the agent code layout is **not** a shared asset; the Java edition has its own, see [agents-and-nodes.md](agents-and-nodes.md).

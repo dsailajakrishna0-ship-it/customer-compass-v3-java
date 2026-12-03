@@ -113,3 +113,7 @@ Today the web app has no switch between the Python and Java editions: it calls o
 - Java stage *n* starts only when Python stage *n* is merged and `port-status.md` says the contract is stable.
 - A contract change is made in the Python edition first.
 - Verify versions and free-tier limits on the project's own pages before adopting anything.
+
+## Done outside the stages: agent layout parity
+
+2026-12-03: the Python edition's agents, nodes and workflow refactor (PR #122) is mirrored in Java: [ADR 0055](adr/0055-agents-nodes-graphs-layout.md), [agents-and-nodes.md](agents-and-nodes.md), [walkthrough](code-walkthrough-langgraph4j-springai-langchain4j.md). Java naming parity is done.

@@ -121,7 +121,7 @@ flowchart TD
 | change | `rag/retrieval/Retriever.java` | A `retrieval` span per search |
 | change | `mcp/client/ToolCallRunner.java` | A `tool.<name>` span per tool call |
 | change | `guard/InputGuard.java`, `ChatGuard.java` | `guard.input` and `guard.output` spans |
-| change | `agent/Trace.java`, `AgentWorkflow.java`, `SupervisorWorkflow.java`, `ApprovalGate.java` | Every recorded step is also a span; `agent.run` and `agent.resume`; the context travels to the graph's threads |
+| change | `agent/runtime/Trace.java`, `AccountReviewRun.java`, `SupervisorRun.java`, `ApprovalRun.java` (under `agent/workflow/runs/`) | Every recorded step is also a span; `agent.run` and `agent.resume`; the context travels to the graph's threads |
 | new | tests: `TracingTests`, `OtlpExportTests`, `TracingLifecycleTests`, `GatewayTracingTests`, `GuardTracingTests`, `AgentTracingTests`, one in `HybridRetrievalTests` | In-memory exporter, a localhost receiver, no key, no network |
 
 ## J7.4: the rule guard against the LLM classifier

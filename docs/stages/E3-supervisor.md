@@ -23,10 +23,12 @@ flowchart TD
 
 | Piece | File | Job |
 | --- | --- | --- |
-| The graph, the rules, the specialists | `agent/supervisor/SupervisorWorkflow.java` | supervisor node, allowed lists, the five specialists |
+| The graph | `agent/workflow/graphs/SupervisorGraph.java` | the nodes and edges of the team |
+| The rules | `agent/workflow/nodes/SupervisorRules.java` | allowed lists, research cap, query cleaning |
+| The specialists | `agent/workflow/nodes/supervisor/` (`ChooseNextNode`, `ProposeActionNode`, `CheckProposalNode`, ...) | one node class per specialist; `agent/workflow/runs/SupervisorRun.java` runs the team |
 | The route | `agent/supervisor/SupervisorController.java` | `POST /agent/supervise`, same request and errors as `/agent/recommend` |
 | The settings | `agent/supervisor/SupervisorProperties.java` | `supervisor.max-turns` |
-| Reused | `agent/AgentWorkflow.java` nodes, `Agents`, `ApprovalGate` | the specialists' work, the guard, the pause |
+| Reused | the `agent/workflow/nodes/accountreview/` nodes, `agent/agents/` (`AnalystAgent`, ...), `agent/workflow/runs/ApprovalRun.java` | the specialists' work, the guard, the pause |
 
 ### What the supervisor may do
 

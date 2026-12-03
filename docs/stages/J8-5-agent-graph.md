@@ -1,5 +1,7 @@
 # Stage J8.5: a simple agent with an approval pause, built several ways
 
+> How the **app's own** agent and supervisor are laid out (agents, nodes, graphs, runs): [agents-and-nodes.md](../agents-and-nodes.md). The comparison modules below are separate code.
+
 Plan: [`docs/roadmap.md`](../roadmap.md) ("Stage J8"). Decisions: [ADR 0042](../adr/0042-agent-with-approval-pause-comparison.md) (the contract). Code: [`comparisons/agent-graph/`](../../comparisons/README.md). One section per approach (J8.5a `handWritten`, J8.5b `withLangGraph4j`, J8.5c `withLangchain4jAgentic`) and, last, J8.5d, the three side by side. The per-approach decisions: [ADR 0043](../adr/0043-agent-with-langgraph4j.md), [ADR 0044](../adr/0044-agent-with-langchain4j-agentic.md). Spring AI has no graph or pause feature, so it has no folder here.
 
 ## In one minute

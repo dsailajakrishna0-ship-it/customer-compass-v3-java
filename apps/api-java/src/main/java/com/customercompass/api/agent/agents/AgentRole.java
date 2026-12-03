@@ -1,4 +1,4 @@
-package com.customercompass.api.agent;
+package com.customercompass.api.agent.agents;
 
 /**
  * Which agent is asking. It travels with every model call so logs, traces and test fakes can tell

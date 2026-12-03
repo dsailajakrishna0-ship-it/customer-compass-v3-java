@@ -1,4 +1,4 @@
-package com.customercompass.api.agent.control;
+package com.customercompass.api.agent.runtime;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
