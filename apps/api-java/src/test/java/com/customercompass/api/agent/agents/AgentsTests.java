@@ -143,7 +143,7 @@ class AgentsTests {
             case ANALYST -> analyst;
             case REVIEWER -> reviewer;
             case TASK_DRAFTER -> drafter;
-            case SUPERVISOR, ANSWERER, RESPONDER ->
+            case SUPERVISOR, ANSWERER, RESPONDER, VISION ->
                 throw new IllegalStateException("not used by these tests");
           });
     }

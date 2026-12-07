@@ -68,7 +68,8 @@ agent/
     TaskDrafterAgent             writes the follow-up note
     SupervisorAgent              proposes which specialist works next
     AnswererAgent                answers a plain question, citing the evidence
-    ResponderAgent               answers from retrieved chunks and graph relations (Graph RAG chat, ADR 0057)
+    ResponderAgent               answers from retrieved chunks, graph relations and picture captions (ADR 0057, 0058)
+    VisionAgent                  reads one picture again with the question (Multimodal RAG, ADR 0058)
     AgentRole, LlmCall, AgentReplies   shared (not agents): the role enum, the model-call seam, JSON helpers
   runtime/                     infrastructure used by every run
     AgentProperties, RunBudget, BudgetExceededException   the limits (steps, time, revisions)

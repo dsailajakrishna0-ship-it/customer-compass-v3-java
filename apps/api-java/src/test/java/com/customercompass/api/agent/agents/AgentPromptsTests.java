@@ -33,6 +33,15 @@ class AgentPromptsTests {
   }
 
   @Test
+  void theVisionPromptIsUnchanged() {
+    // Java-only wording (the Python edition puts the question inside one text prompt instead)
+    pinned(
+        VisionAgent.SYSTEM_PROMPT,
+        351,
+        "5d55620eadf7bb22c2b13c120ea884ddf942f68f158e067008218a067854ca84");
+  }
+
+  @Test
   void theAnalystPromptIsUnchanged() {
     pinned(
         AnalystAgent.SYSTEM_PROMPT,

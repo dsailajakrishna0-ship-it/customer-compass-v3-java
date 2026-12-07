@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph ingest["just image-ingest (once)"]
+    pic[PNG, JPEG, PDF page] --> cap[vision model writes a caption]
+    cap --> emb[chunk, embed, Qdrant collection documents_images]
+  end
+  q[question] --> guard[guard]
+  guard --> retrieve[retrieve: document chunks and picture captions]
+  retrieve -->|a picture was found| look[look: vision model reads the best 1 or 2 pictures]
+  retrieve -->|none| answer
+  look --> answer[answer: text model, sources numbered chunks then pictures]
+  emb -.-> retrieve

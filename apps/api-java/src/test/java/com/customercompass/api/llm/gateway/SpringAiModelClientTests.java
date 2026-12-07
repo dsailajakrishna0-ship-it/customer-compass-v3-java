@@ -3,6 +3,7 @@ package com.customercompass.api.llm.gateway;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.customercompass.api.llm.ChatImage;
 import com.customercompass.api.llm.ChatMessage;
 import com.customercompass.api.llm.Completion;
 import com.customercompass.api.llm.LlmProperties;
@@ -103,6 +104,29 @@ class SpringAiModelClientTests {
     assertThat(body).contains("\"model\":\"a:free\"").contains("\"max_tokens\":700");
     assertThat(body).contains("Be brief.").contains("Hello").contains("Capital of France?");
     assertThat(body.indexOf("Be brief.")).isLessThan(body.indexOf("Hi"));
+  }
+
+  @Test
+  void aPictureInAUserMessageIsSentAsAnImageUrlDataUrlBlock() {
+    byte[] bytes = {1, 2, 3, 4};
+
+    client(5)
+        .complete(
+            "a:free",
+            "Be brief.",
+            List.of(ChatMessage.userWithImage("What is this?", new ChatImage("image/png", bytes))));
+
+    String body = requestBody.get();
+    assertThat(body).contains("What is this?").contains("image_url");
+    assertThat(body)
+        .contains("data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(bytes));
+  }
+
+  @Test
+  void aMessageWithoutAPictureHasNoImageBlock() {
+    ask();
+
+    assertThat(requestBody.get()).doesNotContain("image_url");
   }
 
   @Test

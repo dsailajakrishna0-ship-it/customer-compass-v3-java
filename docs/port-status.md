@@ -53,6 +53,13 @@ The contract is the 26 tests in `apps/api-py/tests/contract/` plus `docs/api-ref
 | `POST /chat/graph`, `GRAPH_RAG` off by default, 409 when off | Done (PR #123) | Same route and switch; ADR 0057 | In review (this PR) |
 | Graph building | Model extracts entities and relations into Neo4j; `just graph-ingest` | LangChain4j `LLMGraphTransformer` + `KnowledgeGraphWriter`; `just graph-ingest` calls `POST /graph/ingest` | In review (this PR) |
 
+## Multimodal RAG (Python ADR 0050)
+
+| Item | Python today | Java today | Status |
+| --- | --- | --- | --- |
+| `POST /chat/images`, `MULTIMODAL_RAG` off by default, 409 when off | Done (PR #124) | Same route and switch; ADR 0058 | In review (this PR) |
+| Picture ingest | Vision model captions, Qdrant `<collection>_images`; `just image-ingest` | Same, through the existing `ModelGateway` over the `vision` chain; the recipe calls `POST /images/ingest` | In review (this PR) |
+
 ## Naming and layout parity
 
 The Python edition split its agents, nodes, graphs and runs into packages with role suffixes (PR #122, ADR 0048). The Java edition now has the same: [ADR 0055](adr/0055-agents-nodes-graphs-layout.md) and [agents-and-nodes.md](agents-and-nodes.md). Naming parity is done; the API contract did not change.
