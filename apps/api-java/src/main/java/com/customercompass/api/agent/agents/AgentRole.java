@@ -11,7 +11,9 @@ public enum AgentRole {
   /** The supervisor of the specialist team (the E3 extension). */
   SUPERVISOR("supervisor"),
   /** Answers a plain question from the evidence (the E3.2 extension). */
-  ANSWERER("answerer");
+  ANSWERER("answerer"),
+  /** Answers a question from numbered sources, chunks and graph relations (the E7 extension). */
+  RESPONDER("responder");
 
   private final String wireName;
 

@@ -108,6 +108,10 @@ Rules: every comparison module is separate from the main app and holds its own d
 
 Today the web app has no switch between the Python and Java editions: it calls one fixed address (`http://localhost:8001`), and you choose by starting one backend on that port. The owner chose **option A**: each approach is a small backend that serves the same routes of the shared contract on its own port; the web app gets an "Approach" drop-down that switches the base address, and the contract tests run against each backend. No second framework enters the main app. Consequence: each compared module needs a runnable backend, so each approach is a bigger piece of work than a code sample; the chooser itself (the drop-down and the list of backends) is built with the first slice, J8.1. The rejected option B (one app with a per-request setting) would have put every framework in the main app.
 
+## E7: Graph RAG (Java twin of Python ADR 0049)
+
+Built on branch `feat/graph-rag`: [ADR 0057](adr/0057-graph-rag-java.md), [guide](stages/E7-graph-rag.md). Multimodal RAG (twin of Python ADR 0050) follows after this is merged.
+
 ## Rules for this plan
 
 - Java stage *n* starts only when Python stage *n* is merged and `port-status.md` says the contract is stable.

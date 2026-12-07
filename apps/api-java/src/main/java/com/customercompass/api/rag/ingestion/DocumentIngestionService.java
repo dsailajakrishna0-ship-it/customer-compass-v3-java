@@ -201,7 +201,12 @@ public class DocumentIngestionService {
     return "Ingestion failed (" + e.getClass().getSimpleName() + "). Check the API log.";
   }
 
-  private List<ParsedDocument> loadDocuments() throws IOException {
+  /**
+   * Reads every document of the sample folder (not the vector index). Graph ingestion reads the
+   * same documents and cuts them with the same {@link Chunker}, so a chunk keeps its file and its
+   * number in both stores (E7).
+   */
+  public List<ParsedDocument> loadDocuments() throws IOException {
     Path directory = documentsDirectory();
     Path repoRoot = directory.getParent().getParent();
     var documents = new ArrayList<ParsedDocument>();

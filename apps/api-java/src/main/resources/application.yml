@@ -139,3 +139,15 @@ springdoc:
     path: /swagger-ui.html
     tags-sorter: alpha
     operations-sorter: alpha
+
+# E7, optional Graph RAG (the Python edition's GRAPH_RAG and NEO4J_* variables, ADR 0057). Off by default: nothing
+# connects to Neo4j and POST /chat/graph answers 409. `just neo4j` starts a scratch Neo4j on port 27687.
+graph-rag:
+  mode: ${GRAPH_RAG:off}
+  neo4j-uri: ${NEO4J_URI:bolt://localhost:27687}
+  neo4j-user: ${NEO4J_USER:neo4j}
+  neo4j-password: ${NEO4J_PASSWORD:customer_compass_dev}
+  hops: ${GRAPH_HOPS:1}
+  max-facts: ${GRAPH_MAX_FACTS:20}
+  extract-model: ${GRAPH_EXTRACT_MODEL:}
+  extract-attempts: ${GRAPH_EXTRACT_ATTEMPTS:2}

@@ -26,6 +26,7 @@
     <spring-ai.version>2.1.0</spring-ai.version>
     <pdfbox.version>3.0.8</pdfbox.version>
     <langgraph4j.version>1.9.10</langgraph4j.version>
+    <langchain4j-community.version>1.24.1-beta34</langchain4j-community.version>
     <poi.version>6.0.0</poi.version>
   </properties>
 
@@ -116,6 +117,18 @@
 
     <!-- J5: the agent graph (LangGraph4j, the Java twin of the Python edition's LangGraph; ADR 0011) and
          the Postgres saver that keeps a paused run across an API restart (ADR 0012). -->
+    <!-- Graph RAG (E7, ADR 0057): LangChain4j community modules for reading chunks into a graph
+         (LLMGraphTransformer) and writing it to Neo4j (Neo4jGraph, KnowledgeGraphWriter) -->
+    <dependency>
+      <groupId>dev.langchain4j</groupId>
+      <artifactId>langchain4j-community-llm-graph-transformer</artifactId>
+      <version>${langchain4j-community.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>dev.langchain4j</groupId>
+      <artifactId>langchain4j-community-neo4j-retriever</artifactId>
+      <version>${langchain4j-community.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.bsc.langgraph4j</groupId>
       <artifactId>langgraph4j-core</artifactId>
