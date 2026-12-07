@@ -19,6 +19,17 @@ Guide: [stages/E7-graph-rag.md](stages/E7-graph-rag.md), [ADR 0057](adr/0057-gra
 
 Not tried: a real model reading the documents into the graph.
 
+## E8: Multimodal RAG (optional, off by default)
+
+Guide: [stages/E8-multimodal-rag.md](stages/E8-multimodal-rag.md), [ADR 0058](adr/0058-multimodal-rag-java.md).
+
+1. Offline: `./mvnw -B -ntp verify` from `apps/api-java`. Notice `ImageFilesTests` (a text file named .png, a pixel bomb, a PDF with no text layer, `../` paths), `ImageChatRunTests` (an instruction inside a caption or a reading is redacted and audited) and `SpringAiModelClientTests` (the picture leaves as an `image_url` data URL).
+2. By hand: start Postgres and Qdrant, start the API with `MULTIMODAL_RAG=on`, `OPENROUTER_API_KEY` and `GOOGLE_API_KEY`, then `just image-ingest` and `just images "Which quarter had the most renewals at Acme Fabrication?"`. Expect Q3, `images.look.status` `ok`.
+3. Try the invoice (`What is the total due on invoice GV-5530?`): a scanned PDF with no text layer, so only the vision model can read it. Expect 18,450.00.
+4. With `MULTIMODAL_RAG=off` both routes answer 409.
+
+Not tried: a real vision model reading the sample pictures.
+
 ## Agents, nodes, graphs and runs: the new layout (structure only, no behaviour change)
 
 Plan: [agents-and-nodes.md](agents-and-nodes.md), [ADR 0055](adr/0055-agents-nodes-graphs-layout.md). The agent code moved into `agents`, `workflow.{nodes,graphs,runs}` and `runtime`, with `Agent` / `Node` / `Graph` / `Run` suffixes. Nothing about the API changed. No keys needed.

@@ -335,3 +335,11 @@ comparisons-memory-spring-ai:
 # J8.6c: the withLangchain4j conversation-memory backend on port 18163 (same settings as the handWritten one; needs OPENROUTER_API_KEY)
 comparisons-memory-langchain4j:
     ./apps/api-java/mvnw -B -ntp -f comparisons/pom.xml -pl memory/withLangchain4j -am compile exec:java
+
+# E8: caption the sample pictures with the vision model and index the captions; the API must run with MULTIMODAL_RAG=on and OPENROUTER_API_KEY, see docs/stages/E8-multimodal-rag.md
+image-ingest:
+    @curl -s -X POST localhost:8001/api/v1/images/ingest | python3 -m json.tool
+
+# E8: ask the Multimodal RAG chat (document chunks plus the pictures that match). Example: just images "Which quarter had the most renewals at Acme Fabrication?"
+images question:
+    @python3 contracts/http/ask.py images "$1"

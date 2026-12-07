@@ -73,3 +73,14 @@ The twin of the Python edition's Graph RAG. The model reads the documents once i
 | `POST /api/v1/graph/ingest` | Builds the graph from the sample documents (`just graph-ingest`); 409 while off |
 | `GRAPH_RAG` (`graph-rag.mode`) | `off` (default) or `on` |
 | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` | Neo4j address (default `bolt://localhost:27687`); never printed |
+
+## E8: Multimodal RAG (optional, off by default)
+
+The twin of the Python edition's Multimodal RAG. A vision model writes a caption for each picture (PNG, JPEG, one page of a PDF); the captions are indexed in Qdrant (`<collection>_images`); a question is answered from document chunks plus matching picture captions, and the best one or two pictures are shown to a vision model again with the question. [ADR 0058](adr/0058-multimodal-rag-java.md), [guide](stages/E8-multimodal-rag.md).
+
+| Route or setting | What it does |
+| --- | --- |
+| `POST /api/v1/chat/images` | The `/chat/rag` request; the answer adds `images` (search, look, sources); 409 while `MULTIMODAL_RAG` is off |
+| `POST /api/v1/images/ingest` | Captions and indexes the sample pictures (`just image-ingest`); 409 while off |
+| `MULTIMODAL_RAG` (`multimodal.mode`) | `off` (default) or `on` |
+| `VISION_MODEL`, `MULTIMODAL_LOOK`, `IMAGES_DIR`, `IMAGE_MAX_BYTES`, `IMAGE_MAX_PAGES`, `MULTIMODAL_LOOK_MAX_IMAGES`, `MULTIMODAL_IMAGE_HITS` | Vision model first choice, the second look on or off, the pictures folder, limits |

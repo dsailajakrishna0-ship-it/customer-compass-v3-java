@@ -110,7 +110,11 @@ Today the web app has no switch between the Python and Java editions: it calls o
 
 ## E7: Graph RAG (Java twin of Python ADR 0049)
 
-Built on branch `feat/graph-rag`: [ADR 0057](adr/0057-graph-rag-java.md), [guide](stages/E7-graph-rag.md). Multimodal RAG (twin of Python ADR 0050) follows after this is merged.
+Built on branch `feat/graph-rag`: [ADR 0057](adr/0057-graph-rag-java.md), [guide](stages/E7-graph-rag.md). Merged (PR #95).
+
+## E8: Multimodal RAG (Java twin of Python ADR 0050)
+
+Built on branch `feat/multimodal-rag`: [ADR 0058](adr/0058-multimodal-rag-java.md), [guide](stages/E8-multimodal-rag.md).
 
 ## Rules for this plan
 

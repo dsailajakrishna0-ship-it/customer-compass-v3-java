@@ -66,9 +66,9 @@ class OpenApiTests {
   @Test
   void everyRouteHasASummaryAndATag() {
     var operations = operations();
-    // 25 routes: the number of mapping methods in the controllers (two added by Graph RAG, ADR
-    // 0057)
-    assertThat(operations).hasSize(25);
+    // 27 routes: the number of mapping methods in the controllers (two added by Graph RAG, ADR
+    // 0057, two by Multimodal RAG, ADR 0058)
+    assertThat(operations).hasSize(27);
     for (var op : operations) {
       String where = op.get("_method") + " " + op.get("_path");
       assertThat(op.get("summary")).as(where + " summary").isNotNull();

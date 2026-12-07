@@ -151,3 +151,15 @@ graph-rag:
   max-facts: ${GRAPH_MAX_FACTS:20}
   extract-model: ${GRAPH_EXTRACT_MODEL:}
   extract-attempts: ${GRAPH_EXTRACT_ATTEMPTS:2}
+
+# E8, optional Multimodal RAG (the Python edition's MULTIMODAL_RAG variables, ADR 0058). Off by default: nothing is
+# captioned and POST /chat/images answers 409. The vision model chain lives in models.yaml (`vision:`).
+multimodal:
+  mode: ${MULTIMODAL_RAG:off}
+  vision-model: ${VISION_MODEL:}
+  images-dir: ${IMAGES_DIR:}
+  image-max-bytes: ${IMAGE_MAX_BYTES:5000000}
+  image-max-pages: ${IMAGE_MAX_PAGES:5}
+  look-max-images: ${MULTIMODAL_LOOK_MAX_IMAGES:2}
+  look: ${MULTIMODAL_LOOK:on}
+  image-hits: ${MULTIMODAL_IMAGE_HITS:2}

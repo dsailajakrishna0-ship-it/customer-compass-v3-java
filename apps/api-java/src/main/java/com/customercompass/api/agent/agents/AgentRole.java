@@ -13,7 +13,9 @@ public enum AgentRole {
   /** Answers a plain question from the evidence (the E3.2 extension). */
   ANSWERER("answerer"),
   /** Answers a question from numbered sources, chunks and graph relations (the E7 extension). */
-  RESPONDER("responder");
+  RESPONDER("responder"),
+  /** Reads one retrieved picture again, with the question in front of it (the E8 extension). */
+  VISION("vision");
 
   private final String wireName;
 

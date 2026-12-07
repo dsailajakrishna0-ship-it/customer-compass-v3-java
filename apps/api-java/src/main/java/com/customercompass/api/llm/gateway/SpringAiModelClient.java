@@ -20,9 +20,11 @@ import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.content.Media;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.util.MimeTypeUtils;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -132,6 +134,22 @@ public class SpringAiModelClient implements ModelClient {
                           JSON.writeValueAsString(call.arguments())))
               .toList();
       return AssistantMessage.builder().content(message.content()).toolCalls(calls).build();
+    }
+    if (!message.images().isEmpty()) {
+      // a picture rides beside the text as Spring AI Media; the OpenAI module turns it into an
+      // image_url content block (a base64 data URL) in the request
+      return UserMessage.builder()
+          .text(message.content())
+          .media(
+              message.images().stream()
+                  .map(
+                      image ->
+                          Media.builder()
+                              .mimeType(MimeTypeUtils.parseMimeType(image.mimeType()))
+                              .data(image.data())
+                              .build())
+                  .toList())
+          .build();
     }
     return new UserMessage(message.content());
   }
