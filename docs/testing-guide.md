@@ -8,6 +8,17 @@ For a quick, ordered walk through everything the Java edition does today, use th
 
 > **If `just db` or `just test` fails with a crashing Postgres** (`Segmentation fault`, "general protection fault" in the kernel log): the Debian image `postgres:17.11` crashes on some AVX-512 laptops. The scratch database and the tests use `postgres:17.11-alpine` (same version, Alpine build). Pull this change and run `just db-stop` (if one is running), then `just db` again. The data in `just db` is throw-away, so nothing is lost.
 
+## E7: Graph RAG (optional, off by default)
+
+Guide: [stages/E7-graph-rag.md](stages/E7-graph-rag.md), [ADR 0057](adr/0057-graph-rag-java.md).
+
+1. Offline: `./mvnw -B -ntp verify` from `apps/api-java` (the Neo4j tests skip themselves).
+2. Neo4j tests: `just test-graph-neo4j` starts its own container on 27688, runs `Neo4jGraphIntegrationTests`, removes it.
+3. By hand: `just neo4j`, start the API with `GRAPH_RAG=on` and a model key, `just graph-ingest`, then `just graph "Who raised the export problem at Acme Fabrication?"`. Expect `graph.status` `ok` and relations after the chunk citations; with Neo4j stopped, `unavailable` and an answer from the chunks.
+4. With `GRAPH_RAG=off` both routes answer 409.
+
+Not tried: a real model reading the documents into the graph.
+
 ## Agents, nodes, graphs and runs: the new layout (structure only, no behaviour change)
 
 Plan: [agents-and-nodes.md](agents-and-nodes.md), [ADR 0055](adr/0055-agents-nodes-graphs-layout.md). The agent code moved into `agents`, `workflow.{nodes,graphs,runs}` and `runtime`, with `Agent` / `Node` / `Graph` / `Run` suffixes. Nothing about the API changed. No keys needed.

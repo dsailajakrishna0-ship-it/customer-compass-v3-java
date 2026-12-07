@@ -114,8 +114,8 @@ class AgentConventionTests {
   void theScannerSeesTheCode() {
     assertThat(classesIn(AGENTS)).hasSizeGreaterThanOrEqualTo(8);
     assertThat(nodeClasses()).hasSizeGreaterThanOrEqualTo(16);
-    assertThat(classesIn(GRAPHS)).hasSize(3);
-    assertThat(classesIn(RUNS)).hasSize(3);
+    assertThat(classesIn(GRAPHS)).hasSize(4);
+    assertThat(classesIn(RUNS)).hasSize(4);
   }
 
   @Test
@@ -129,7 +129,8 @@ class AgentConventionTests {
             "ReviewerAgent",
             "TaskDrafterAgent",
             "SupervisorAgent",
-            "AnswererAgent");
+            "AnswererAgent",
+            "ResponderAgent");
     // and nothing else lives there except the declared support types and LlmCall
     var others =
         classesIn(AGENTS).stream()
@@ -183,10 +184,12 @@ class AgentConventionTests {
     classesIn(RUNS).forEach(c -> assertThat(c.getSimpleName()).endsWith("Run"));
     assertThat(classesIn(GRAPHS))
         .extracting(Class::getSimpleName)
-        .containsExactlyInAnyOrder("AccountReviewGraph", "SupervisorGraph", "ApprovalGraph");
+        .containsExactlyInAnyOrder(
+            "AccountReviewGraph", "SupervisorGraph", "ApprovalGraph", "GraphChatGraph");
     assertThat(classesIn(RUNS))
         .extracting(Class::getSimpleName)
-        .containsExactlyInAnyOrder("AccountReviewRun", "SupervisorRun", "ApprovalRun");
+        .containsExactlyInAnyOrder(
+            "AccountReviewRun", "SupervisorRun", "ApprovalRun", "GraphChatRun");
   }
 
   @Test
@@ -319,6 +322,7 @@ class AgentConventionTests {
       case "AccountReviewGraph" -> NODES + ".accountreview";
       case "SupervisorGraph" -> NODES + ".supervisor";
       case "ApprovalGraph" -> NODES + ".approval";
+      case "GraphChatGraph" -> NODES + ".graphchat";
       default -> throw new AssertionError("a new graph needs its node package here: " + graph);
     };
   }

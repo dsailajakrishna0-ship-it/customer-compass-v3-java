@@ -140,6 +140,30 @@ qdrant:
 qdrant-stop:
     docker stop cc-java-qdrant
 
+# E7, optional Graph RAG: a throw-away Neo4j 5.26 (long-term support, Community) with the APOC plugin that LangChain4j's Neo4jGraph needs (Bolt 27687, browser 27474, never the Python edition's 7687/7474; user neo4j, password customer_compass_dev); stop with `just neo4j-stop`
+neo4j:
+    docker run -d --rm --name cc-java-neo4j -p 127.0.0.1:27474:7474 -p 127.0.0.1:27687:7687 -e NEO4J_AUTH=neo4j/customer_compass_dev -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.34-community
+    until docker exec cc-java-neo4j cypher-shell -u neo4j -p customer_compass_dev 'RETURN 1' >/dev/null 2>&1; do sleep 2; done
+    @echo "Neo4j ready: Bolt on localhost:27687, browser on http://localhost:27474 (run the API with GRAPH_RAG=on)"
+
+# stop the throw-away Neo4j (its data goes with it)
+neo4j-stop:
+    docker stop cc-java-neo4j
+
+# E7: run the Neo4j integration tests against their own throw-away container (Bolt 27688), removed afterwards
+test-graph-neo4j:
+    docker run -d --rm --name cc-java-neo4j-test -p 127.0.0.1:27688:7687 -e NEO4J_AUTH=neo4j/customer_compass_dev -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.34-community
+    until docker exec cc-java-neo4j-test cypher-shell -u neo4j -p customer_compass_dev 'RETURN 1' >/dev/null 2>&1; do sleep 2; done
+    NEO4J_TEST_URI=bolt://localhost:27688 ./apps/api-java/mvnw -B -ntp -f apps/api-java/pom.xml -Dtest=Neo4jGraphIntegrationTests test; status=$?; docker stop cc-java-neo4j-test >/dev/null; exit $status
+
+# E7: read the sample documents into the Neo4j graph; the API must run with GRAPH_RAG=on (and a model key), see docs/stages/E7-graph-rag.md
+graph-ingest:
+    @curl -s -X POST localhost:8001/api/v1/graph/ingest | python3 -m json.tool
+
+# E7: ask the Graph RAG chat (chunks plus the relations around them); the API must run with GRAPH_RAG=on. Example: just graph "Who at Acme Fabrication raised the export problem, and which product does it affect?"
+graph question:
+    @python3 contracts/http/ask.py graph "$1"
+
 # ask the general chat a question; the API must be running (just run). Example: just chat "What is the capital of France?"
 chat question:
     @python3 contracts/http/ask.py chat "$1"

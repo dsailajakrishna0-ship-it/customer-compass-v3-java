@@ -63,3 +63,13 @@ A coordinator that chooses, turn by turn, which specialist works next, with its 
 | `POST /api/v1/agent/supervise` | The request of `/agent/recommend`; the answer adds `supervisor` (every decision) and waits at the same gate, so `/agent/confirm` resumes it |
 | `SUPERVISOR_MAX_TURNS` (`supervisor.max-turns`) | How often the supervisor may decide (default 10) |
 
+## E7: Graph RAG (optional, off by default)
+
+The twin of the Python edition's Graph RAG. The model reads the documents once into a Neo4j graph (LangChain4j `LLMGraphTransformer`, `Neo4jGraph`, `KnowledgeGraphWriter`); a question is answered from the Qdrant chunks plus the relations around them, through a LangGraph4j graph. Qdrant stays. [ADR 0057](adr/0057-graph-rag-java.md), [guide](stages/E7-graph-rag.md).
+
+| Route or setting | What it does |
+| --- | --- |
+| `POST /api/v1/chat/graph` | The `/chat/rag` request; the answer adds `graph` (status, hops, relations); 409 while `GRAPH_RAG` is off |
+| `POST /api/v1/graph/ingest` | Builds the graph from the sample documents (`just graph-ingest`); 409 while off |
+| `GRAPH_RAG` (`graph-rag.mode`) | `off` (default) or `on` |
+| `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` | Neo4j address (default `bolt://localhost:27687`); never printed |

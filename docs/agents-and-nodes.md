@@ -68,6 +68,7 @@ agent/
     TaskDrafterAgent             writes the follow-up note
     SupervisorAgent              proposes which specialist works next
     AnswererAgent                answers a plain question, citing the evidence
+    ResponderAgent               answers from retrieved chunks and graph relations (Graph RAG chat, ADR 0057)
     AgentRole, LlmCall, AgentReplies   shared (not agents): the role enum, the model-call seam, JSON helpers
   runtime/                     infrastructure used by every run
     AgentProperties, RunBudget, BudgetExceededException   the limits (steps, time, revisions)
@@ -79,6 +80,7 @@ agent/
       AccountReviewGraph           classify -> evidence -> documents -> analyze <-> review -> draft
       SupervisorGraph              supervisor and six specialists
       ApprovalGraph                human_approval -> write (Postgres saver, pause before human_approval)
+      GraphChatGraph               guard -> retrieve -> expand -> answer (Graph RAG, optional)
     nodes/
       AgentNode, PlainNode         the two markers
       GraphNode, NodeRunner        the node interface; registers nodes and writes the log line and span attributes
@@ -88,10 +90,12 @@ agent/
       supervisor/                  ChooseNextNode, LoadCrmFactsNode, ResearchNode, ProposeActionNode,
                                    CheckProposalNode, DraftNoteNode, AnswerQuestionNode
       approval/                    HumanApprovalNode, WriteNode
+      graphchat/                   GuardQuestionNode, RetrieveChunksNode, ExpandGraphNode, AnswerFromGraphNode
     runs/
       AccountReviewRun             recommend (the entry point), completed (the response)
       SupervisorRun                run
       ApprovalRun                  pause, resume, isPaused, threadId, declined
+      GraphChatRun                 run (the Graph RAG chat)
 ```
 
 What moved where: `Agents` became the `agents` package (one class per agent, the shared JSON helpers in `AgentReplies`); `AgentWorkflow` became `AccountReviewRun` + `AccountReviewGraph` + `workflow.nodes.accountreview`; `SupervisorWorkflow` became `SupervisorRun` + `SupervisorGraph` + `workflow.nodes.supervisor`; `ApprovalGate` became `ApprovalRun` + `ApprovalGraph` + `workflow.nodes.approval`; `control/*`, `Trace`, and the state and context classes moved into `runtime`.
