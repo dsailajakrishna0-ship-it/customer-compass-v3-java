@@ -25,7 +25,7 @@
     <checkstyle.version>14.5.0</checkstyle.version>
     <spring-ai.version>2.1.0</spring-ai.version>
     <pdfbox.version>3.0.8</pdfbox.version>
-    <langgraph4j.version>1.9.11</langgraph4j.version>
+    <langgraph4j.version>1.9.12</langgraph4j.version>
     <langchain4j-community.version>1.24.1-beta34</langchain4j-community.version>
     <poi.version>6.0.0</poi.version>
   </properties>
