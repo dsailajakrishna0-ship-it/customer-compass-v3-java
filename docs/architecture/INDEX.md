@@ -6,6 +6,8 @@ This folder holds the architecture documents of the Java edition. They start fro
 
 Why this matters: one page to find every document, see who owns it, and see which stage it covers.
 
+Editable draw.io copies of the Mermaid diagrams: [drawio/README.md](drawio/README.md).
+
 ## How to read
 
 1. [00 Frozen specification](non-diagrams/00-specification-frozen.md), what is Java-specific.
