@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.2.0</version>
+    <version>4.2.1</version>
     <relativePath/>
   </parent>
 
@@ -23,9 +23,9 @@
     <google-java-format.version>1.28.0</google-java-format.version>
     <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
     <checkstyle.version>14.5.0</checkstyle.version>
-    <spring-ai.version>2.1.0</spring-ai.version>
+    <spring-ai.version>2.1.1</spring-ai.version>
     <pdfbox.version>3.0.8</pdfbox.version>
-    <langgraph4j.version>1.9.14</langgraph4j.version>
+    <langgraph4j.version>1.9.15</langgraph4j.version>
     <langchain4j-community.version>1.25.0-beta35</langchain4j-community.version>
     <poi.version>6.0.1</poi.version>
   </properties>
